@@ -1,0 +1,31 @@
+# ── Web Framework ──────────────────────────────────────────────────────────────
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9          # form / file uploads
+
+# ── Pydantic & Settings ────────────────────────────────────────────────────────
+pydantic>=2.7.0
+pydantic[email]>=2.7.0
+pydantic-settings>=2.2.0
+
+# ── MongoDB ────────────────────────────────────────────────────────────────────
+motor>=3.4.0                     # async MongoDB driver
+beanie>=1.25.0                   # ODM on top of Motor
+
+# ── Auth / Security ────────────────────────────────────────────────────────────
+python-jose[cryptography]>=3.3.0 # JWT encode / decode
+passlib[bcrypt]>=1.7.4           # password hashing
+
+# ── Blockchain ─────────────────────────────────────────────────────────────────
+web3>=6.0.0,<7.0.0               # Polygon Amoy interaction
+
+# ── HTTP Client (Pinata IPFS) ──────────────────────────────────────────────────
+httpx>=0.27.0                    # async HTTP for Pinata API
+
+# ── Email ──────────────────────────────────────────────────────────────────────
+aiosmtplib>=3.0.0                # async SMTP (Gmail)
+
+# ── Utilities ──────────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0
+email-validator>=2.1.0
+bcrypt>=4.1.0

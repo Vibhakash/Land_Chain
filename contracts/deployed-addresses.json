@@ -1,0 +1,12 @@
+{
+  "network": "amoy",
+  "chainId": 80002,
+  "deployer": "0x139BCa6C363bd3Ef2dB5E2711d98f4741f790f9f",
+  "updatedAt": "2026-05-19T06:38:00.000Z",
+  "LandRegistry": "0xa21fCD7cFE609ab1c47691dFaeE5Ec9b8278d806",
+  "LandTransfer": "0x88ece7c034D7a22bA3CfFAC8C2706401da965121",
+  "LandDispute": "0x663Df7Add10A37dB46C7eDdff4ABA8Ed805CB387",
+  "LandCertificate": "0x9756508B49894c9CCAF9AAcB2a0902249AC5a2AC",
+  "roleGranted": true,
+  "deployedAt": "2026-05-19T16:02:30.376Z"
+}

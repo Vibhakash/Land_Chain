@@ -1,0 +1,55 @@
+# Extend Land Registration Data Model
+
+This plan outlines the steps to add comprehensive data fields to the land registration process, covering everything from multiple documents to detailed financial and legal information. 
+
+By taking a hybrid approach, we will store this extensive metadata in MongoDB for fast queries in the frontend dashboard, while also uploading a consolidated JSON metadata file to IPFS to serve as the immutable `tokenURI` on the blockchain.
+
+## Proposed Changes
+
+### 1. Data Models (`backend/app/models/land.py`)
+
+We will expand the `LandRecord` Beanie document to include the following field groups. To keep the document clean, we can embed them as sub-models or keep them flat. Flat fields are easier to query and index.
+
+**New Fields:**
+- **Documents & Images:** 
+  - `document_cids: List[str] = []` (Supports multiple PDFs, e.g., sale deed, NOC)
+  - `image_cids: List[str] = []` (Supports multiple gallery images)
+- **Basic Info:** `plot_number`, `title`, `measurement_unit`, `land_shape`
+- **Location & Map:** `full_address`, `pincode`, `landmark`, `municipality`, `map_pin`
+- **Ownership:** `owner_full_name`, `owner_id_hash`, `owner_contact`, `owner_email`, `co_owners` (List), `ownership_type`, `acquisition_date`, `acquisition_mode`, `previous_owner`
+- **Financials:** `purchase_price`, `market_value`, `stamp_duty`, `registration_fee`, `mortgage_status`, `mortgage_bank`, `outstanding_dues`
+- **Physical Features:** `water_source` (bool), `electricity_connection` (bool), `road_access` (bool), `soil_type`, `crop_details`, `construction_available` (bool), `building_type`, `number_of_floors`, `year_of_construction`
+- **Legal & Verification:** `encumbrance_status`, `court_case_number`, `mutation_status`, `conversion_status`, `zoning_classification`
+
+### 2. API Schemas (`backend/app/schemas/land.py`)
+
+- Update `LandRegisterRequest` to include all the new fields. Most new fields will be marked as `Optional` to prevent breaking existing API requests during transition, or we can make the critical ones mandatory.
+- Update `LandOut` to return all these fields to the frontend.
+
+### 3. API Routes (`backend/app/api/routes/land.py`)
+
+- **Register Endpoint:** 
+  - When processing the `LandRegisterRequest`, we will compile all the form data into a single JSON metadata object.
+  - Upload this JSON object to Pinata IPFS using the existing `pinata_service.upload_json`.
+  - Pass the resulting IPFS CID as the `token_uri` to the smart contract's `register_land` function. This elegantly anchors *all* the new metadata on-chain without needing to rewrite or redeploy the smart contract.
+  - Save all fields directly into the `LandRecord` MongoDB document.
+
+### 4. API Routes (`backend/app/api/routes/documents.py`)
+
+- Ensure the upload endpoint can handle multiple file uploads, or verify that the frontend can just call the existing `/documents/upload` endpoint concurrently in a loop for multiple files. (The current endpoint handles one file at a time, which is standard. The frontend can use `Promise.all` to upload multiple images concurrently and retrieve a list of CIDs.)
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Smart Contract Compatibility:** The smart contract `LandRegistry.sol` takes specific fields (like `areaSqFt`, `state`, etc.). We will continue to pass these core fields to the contract. The *new* fields will be packed into a JSON metadata file and passed as the `tokenURI`. This means we **do not need to redeploy the smart contracts**. Does this approach work for you?
+
+> [!WARNING]
+> **Data Security:** The prompt mentions `Aadhaar / National ID (hashed securely)`. We will implement a SHA-256 hash before saving this field to the DB/IPFS to ensure privacy.
+
+## Verification Plan
+
+### Automated/Manual Testing
+- Restart the FastAPI server.
+- Use Swagger UI (`http://localhost:8000/docs`) to submit a POST request to `/api/v1/land/register` with all the new fields.
+- Verify that a JSON metadata file is successfully uploaded to Pinata IPFS.
+- Verify that the MongoDB document contains all the detailed information.
