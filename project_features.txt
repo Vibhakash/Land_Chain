@@ -1,0 +1,79 @@
+# 🏛️ LandChain Core Project Features
+
+This document provides a comprehensive list of all functionalities and features built into the **LandChain** decentralized land registration platform.
+
+---
+
+## 🔑 1. User Authentication & Access Control
+- **Secure Hashing**: Password storage secured using direct `bcrypt` hashing with auto-salting.
+- **JWT Authorization**: Session management using stateless JSON Web Tokens (JWT) passed in the `Authorization: Bearer <JWT>` header.
+- **Role-Based Access Control (RBAC)**: Strict API middleware checks that restrict route access based on user roles:
+  1. **Citizen**: Standard landowner, buyer, or seller.
+  2. **Government**: Registry authority checking deeds, approving registrations, and signing off transfers.
+  3. **Bank**: Lending institution managing collateralized loans.
+  4. **Auditor**: Independent authority reviewing logs and voting on disputes.
+  5. **Admin**: Superuser managing roles, user states, and system configurations.
+- **Wallet Linkage**: Secure MetaMask pairing by associating a user's account with their public EVM wallet address.
+
+---
+
+## 📁 2. Decentralized IPFS Storage
+- **File Uploads**: Asynchronous HTTP upload of PDFs (deeds, certificates) and images (land survey photos) to the IPFS network via **Pinata**.
+- **Batch Upload**: Supports uploading up to 20 files simultaneously, returning CIDs and public gateway URLs.
+- **Immutable Content**: Files uploaded to IPFS are stored cryptographically by content hash, making them tamper-proof.
+
+---
+
+## 📜 3. On-Chain Land Registry (ERC-721 NFT)
+- **Land NFT Titles**: Mints unique ERC-721 tokens representing land ownership, anchoring details such as state, taluk, village, survey number, and metadata on-chain.
+- **Gasless Admin Proxy**: The government admin wallet pays the Polygon MATIC transaction fees on behalf of the citizen.
+- **Uniqueness Check**: Prevents double-registration of identical survey numbers.
+- **Rich Document Metadata**: Consolidates 40+ database attributes (physical shape, financial metrics, soil type, previous owners) into a single IPFS JSON file linked directly to the token.
+
+---
+
+## ⚖️ 4. State Review Machine
+- **State Controls**: Land parcels transition through structured states: `PENDING` ➔ `APPROVED`, `REJECTED`, or `FLAGGED`.
+- **Registrar Action**: Government officials can approve, reject (must provide a reason), or flag land parcels under suspicion.
+
+---
+
+## 🤝 5. Escrow Land Transfer
+- **Peer-to-Peer Sales**: Landowners can list their lands for sale to specific buyer wallets at custom prices.
+- **Secure Escrow**: Buyer funds are locked securely in a smart contract.
+- **Multi-Party Approval**: Transfers are only executed when the buyer deposits the funds, the seller accepts, and the government signs off.
+- **Cancellation**: Sellers can cancel pending transfers to reclaim their locked assets before approvals are completed.
+
+---
+
+## 🚨 6. Dispute Resolution System
+- **Contestations**: Users can raise title or boundary disputes on parcels, submitting evidence IPFS links.
+- **Freezing Assets**: Disputed lands are locked as `FLAGGED` on-chain, preventing any transfers until resolved.
+- **Audited Voting**: Government registrars and auditors cast votes on-chain supporting or opposing the dispute.
+- **Democratic Resolution**: Automated counting of votes determines dispute resolution.
+
+---
+
+## 🏦 7. Land-Collateralized Loans
+- **Crypto Collateral**: Citizens can apply for bank loans by locking their approved Land NFTs into a lending smart contract.
+- **Installment Tracking**: Tracks disbursals, bank reviews, interest rates, and loan repayment progress.
+- **Foreclosure & Release**: Automatically releases the NFT back to the citizen upon full repayment, or transfers it to the bank in case of default.
+
+---
+
+## 🎓 8. Digital Certificate Issuance
+- **Signatures**: Automatically generates signed digital land certificates upon registration approval.
+- **Instant Validation**: Anyone can verify the validity of an ownership certificate by checking its signature and IPFS CID.
+
+---
+
+## 📊 9. System Auditing & Reports
+- **Global Audit Logs**: Records every user action (registration, approval, transfer, vote, loan) in MongoDB.
+- **Data Export**: Generates CSV files of all registered land records and system audit logs for administrative use.
+- **System Diagnostics**: Monitors server memory, database status, API latencies, and blockchain connection states.
+
+---
+
+## 📣 10. Dual-Channel Notification System
+- **Email Alerts**: Async HTML mail alerts sent using SMTP (e.g. Gmail App Password) for registration, review, and transfer updates.
+- **SMS Twilio Alerts**: Async text updates sent directly to registered phone numbers using Twilio's HTTP REST API via `httpx`.
